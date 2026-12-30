@@ -52,8 +52,8 @@ var (
 )
 
 var rootCommand = &cobra.Command{
-	Use:   "wings",
-	Short: "Runs the API server allowing programmatic control of game servers for Pelican Panel.",
+	Use:   "yh-node",
+	Short: "Runs the yh-node daemon (a Wings fork) that controls the game servers of Your Hoster.",
 	PreRun: func(cmd *cobra.Command, args []string) {
 		initConfig()
 		initLogging()
@@ -71,7 +71,7 @@ var versionCommand = &cobra.Command{
 	Use:   "version",
 	Short: "Prints the current executable version and exits.",
 	Run: func(cmd *cobra.Command, _ []string) {
-		fmt.Printf("wings v%s\nCopyright © 2018 - %d Dane Everitt & Contributors\n", system.Version, time.Now().Year())
+		fmt.Printf("yh-node v%s (Wings fork, github.com/atpascal07/yh-node)\nWings: Copyright © 2018 - %d Dane Everitt & Contributors, MIT\n", system.Version, time.Now().Year())
 	},
 }
 
@@ -512,6 +512,13 @@ func connectionLimits() (int, int) {
 // Reads the configuration from the disk and then sets up the global singleton
 // with all the configuration values.
 func initConfig() {
+	if configPath == config.DefaultLocation {
+		if _, err := os.Stat(configPath); errors.Is(err, os.ErrNotExist) {
+			if _, err := os.Stat(config.LegacyLocation); err == nil {
+				configPath = config.LegacyLocation
+			}
+		}
+	}
 	if !filepath.IsAbs(configPath) {
 		d, err := filepath.Abs(configPath)
 		if err != nil {
@@ -655,10 +662,10 @@ func printLogo() {
 	line(
 		"      ",
 		hueTeal.fg(m), "▰▰▰▰▰▰", reset,
-		"  ", hueLightCyan.fg(m), bold, "W I N G S", reset,
+		"  ", hueLightCyan.fg(m), bold, "Y H-N O D E", reset,
 		"  ", hueTeal.fg(m), "▰▰▰▰▰▰",
 	)
-	vIndent := 14 + (9-len(system.Version))/2
+	vIndent := 14 + (11-len(system.Version))/2
 	if vIndent < 0 {
 		vIndent = 0
 	}
@@ -666,7 +673,7 @@ func printLogo() {
 
 	// 3. Tagline.
 	b.WriteByte('\n')
-	line(hueGray.fg(m), "Where your servers take flight.")
+	line(hueGray.fg(m), "Your Hoster node daemon, built on Pelican Wings.")
 
 	// 4. Link rows — "▸ <label:8> ─ <desc:19> →  <url>".
 	b.WriteByte('\n')
@@ -678,13 +685,10 @@ func printLogo() {
 			hueCyan.fg(m), url,
 		)
 	}
-	linkRow("Source", "Star us on GitHub", "github.com/pelican/wings")
-	linkRow("Docs", "Get started", "pelican.dev/docs")
-
-	// 5. Star call-to-action.
-	b.WriteByte('\n')
-	line(hueYellow.fg(m), bold, "★ Help Pelican soar: Star the project on GitHub")
-	line(hueCyan.fg(m), underline, "https://github.com/pelican/panel")
+	linkRow("Source", "yh-node on GitHub", "github.com/atpascal07/yh-node")
+	linkRow("Upstream", "Pelican Wings", "github.com/pelican-dev/wings")
+	linkRow("Panel", "Your Hoster", "yourhoster.at")
+	_ = underline
 
 	b.WriteByte('\n')
 	fmt.Print(b.String())

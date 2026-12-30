@@ -244,7 +244,7 @@ func (dl *Download) Execute() error {
 			return errors.WrapIf(err, "downloader: failed to create request")
 		}
 
-		req.Header.Set("User-Agent", "Pelican Panel (https://pelican.dev)")
+		req.Header.Set("User-Agent", "Your Hoster (https://yourhoster.at)")
 		res, err = client.Do(req)
 		if err != nil {
 			if IsDownloadError(err) {

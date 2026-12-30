@@ -28,7 +28,13 @@ import (
 	"github.com/pelican/wings/system"
 )
 
-const DefaultLocation = "/etc/pelican/config.yml"
+// DefaultLocation is where yh-node looks for its configuration. A node switched over
+// from Wings keeps working with its old file: see LegacyLocation.
+const DefaultLocation = "/etc/yh-node/config.yml"
+
+// LegacyLocation is the configuration file of a stock Wings install. yh-node uses it
+// when DefaultLocation does not exist and no --config was given.
+const LegacyLocation = "/etc/pelican/config.yml"
 
 // DefaultTLSConfig sets sane defaults to use when configuring the internal
 // webserver to listen for public connections.

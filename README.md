@@ -1,3 +1,14 @@
+# yh-node
+
+**yh-node** is the node daemon of [Your Hoster](https://yourhoster.at): a small fork of
+[Pelican Wings](https://github.com/pelican-dev/wings) that talks to the Your Hoster backend
+instead of the Pelican Panel. What differs is listed in [FORK.md](FORK.md); switching a node
+over: [docs/UMSTIEG.md](docs/UMSTIEG.md) (German). Licensed MIT like Wings.
+
+The original Wings README follows.
+
+---
+
 # Pelican Wings
 
 Wings is Pelican's server control plane, built for the rapidly changing gaming industry and designed to be

@@ -183,7 +183,7 @@ func RequireAuthorization() gin.HandlerFunc {
 		// token can be changed on the fly and the config.Get() call returns a copy, so
 		// if it is rotated this value will never properly get updated.
 		auth := strings.SplitN(c.GetHeader("Authorization"), " ", 2)
-		c.Header("User-Agent", fmt.Sprintf("Pelican Wings/v%s (id:%s)", system.Version, config.Get().AuthenticationTokenId))
+		c.Header("User-Agent", fmt.Sprintf("yh-node/v%s (Wings fork; id:%s)", system.Version, config.Get().AuthenticationTokenId))
 
 		// When the operator has limited where the Panel connects from, the node token
 		// is only accepted from those addresses, so a leaked token is of no use

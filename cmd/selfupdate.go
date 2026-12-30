@@ -25,12 +25,12 @@ var updateArgs struct {
 func newSelfupdateCommand() *cobra.Command {
 	command := &cobra.Command{
 		Use:   "update",
-		Short: "Update wings to the latest version",
+		Short: "Update yh-node to the latest version",
 		Run:   selfupdateCmdRun,
 	}
 
-	command.Flags().StringVar(&updateArgs.repoOwner, "repo-owner", "pelican", "GitHub repository owner")
-	command.Flags().StringVar(&updateArgs.repoName, "repo-name", "wings", "GitHub repository name")
+	command.Flags().StringVar(&updateArgs.repoOwner, "repo-owner", "atpascal07", "GitHub repository owner")
+	command.Flags().StringVar(&updateArgs.repoName, "repo-name", "yh-node", "GitHub repository name")
 	command.Flags().BoolVar(&updateArgs.force, "force", false, "Force update even if on latest version")
 
 	return command
@@ -80,7 +80,7 @@ func selfupdateCmdRun(_ *cobra.Command, _ []string) {
 		return
 	}
 
-	fmt.Println("\nUpdate successful! Please restart the wings service (e.g., systemctl restart wings)")
+	fmt.Println("\nUpdate successful! Please restart the yh-node service (e.g., systemctl restart yh-node)")
 }
 
 func performUpdate(version, binaryName string) error {
@@ -89,7 +89,7 @@ func performUpdate(version, binaryName string) error {
 	checksumURL := fmt.Sprintf("https://github.com/%s/%s/releases/download/%s/checksums.txt",
 		updateArgs.repoOwner, updateArgs.repoName, version)
 
-	tmpDir, err := os.MkdirTemp("", "wings-update-*")
+	tmpDir, err := os.MkdirTemp("", "yh-node-update-*")
 	if err != nil {
 		return fmt.Errorf("failed to create temp directory: %v", err)
 	}
@@ -217,7 +217,7 @@ func fetchLatestGitHubRelease() (string, error) {
 func determineBinaryName() string {
 	switch runtime.GOARCH {
 	case "amd64", "arm64":
-		return fmt.Sprintf("wings_%s_%s", runtime.GOOS, runtime.GOARCH)
+		return fmt.Sprintf("yh-node_%s_%s", runtime.GOOS, runtime.GOARCH)
 	default:
 		return ""
 	}

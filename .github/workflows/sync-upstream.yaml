@@ -1,0 +1,53 @@
+name: Sync upstream
+
+# Once a month: pull the changes (security fixes!) from pelican-dev/wings into a
+# branch and open a pull request. Merging stays a human decision.
+on:
+  schedule:
+    - cron: "17 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Merge pelican-dev/wings main into a branch
+        id: merge
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/pelican-dev/wings.git
+          git fetch upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Nothing new upstream."; echo "new=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          BRANCH="upstream/$(date +%Y-%m)"
+          git checkout -b "$BRANCH"
+          if git merge --no-edit upstream/main; then
+            echo "conflict=false" >> "$GITHUB_OUTPUT"
+          else
+            git merge --abort
+            git checkout -B "$BRANCH" upstream/main
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+          fi
+          git push -f origin "$BRANCH"
+          echo "new=true" >> "$GITHUB_OUTPUT"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+      - name: Open pull request
+        if: steps.merge.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.merge.outputs.branch }}
+          CONFLICT: ${{ steps.merge.outputs.conflict }}
+        run: |
+          if gh pr list --head "$BRANCH" --json number --jq '.[0].number' | grep -q .; then exit 0; fi
+          NOTE="Merged cleanly. Check the CHANGELOG of pelican-dev/wings, build, test on the node."
+          if [ "$CONFLICT" = "true" ]; then NOTE="Merge conflicts: this branch is plain upstream. Merge it locally into main and resolve the conflicts (the yh-node changes are listed in FORK.md)."; fi
+          gh pr create --base main --head "$BRANCH" --title "Upstream Wings $(date +%Y-%m)" --body "$NOTE"

@@ -151,7 +151,7 @@ func (c *client) requestOnceWith(httpClient *http.Client, ctx context.Context, m
 	}
 
 	tokenId, token := c.credentials()
-	req.Header.Set("User-Agent", fmt.Sprintf("Pelican Wings/v%s (id:%s)", system.Version, tokenId))
+	req.Header.Set("User-Agent", fmt.Sprintf("yh-node/v%s (Wings fork; id:%s)", system.Version, tokenId))
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s.%s", tokenId, token))

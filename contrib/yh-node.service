@@ -1,0 +1,20 @@
+[Unit]
+Description=yh-node (Your Hoster node daemon, Wings fork)
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+# Wings and yh-node use the same ports and server folders: never both at once
+Conflicts=wings.service
+
+[Service]
+User=root
+WorkingDirectory=/etc/pelican
+LimitNOFILE=4096
+ExecStart=/usr/local/bin/yh-node
+Restart=on-failure
+StartLimitInterval=180
+StartLimitBurst=30
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
